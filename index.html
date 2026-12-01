@@ -1,11 +1,80 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LeXxy Story</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeXxy Story</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d19;color:white;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;background:#1b1429}
+h1{color:#b98aff;margin:0}
+main{max-width:600px;margin:30px auto;padding:15px}
+.card{background:#211a30;padding:20px;border-radius:15px;margin-bottom:18px}
+input,textarea{width:100%;padding:13px;margin:8px 0;border:0;border-radius:9px;background:#332944;color:white}
+button{padding:12px 18px;border:0;border-radius:9px;background:#a66aff;color:white;font-weight:bold}
+.story{white-space:pre-wrap;line-height:1.6}
+small{color:#aaa}
+</style>
 </head>
 <body>
-  <h1>Selamat Datang di LeXxy Story!</h1>
+<header>
+<h1>LeXxy Story</h1>
+<p>Tempat menyimpan setiap cerita.</p>
+</header>
+
+<main>
+<div class="card">
+<h3>Buat Cerita Baru</h3>
+<input id="title" placeholder="Judul cerita">
+<textarea id="content" rows="5" placeholder="Tuliskan ceritamu..."></textarea>
+<button onclick="saveStory()">Publikasikan</button>
+</div>
+
+<h3>Daftar Cerita</h3>
+<div id="stories"></div>
+</main>
+
+<script>
+function getStories(){
+return JSON.parse(localStorage.getItem("lexxyStories")||"[]");
+}
+
+function saveStory(){
+let title=document.getElementById("title").value.trim();
+let content=document.getElementById("content").value.trim();
+
+if(!title||!content){
+alert("Isi judul dan cerita terlebih dahulu!");
+return;
+}
+
+let stories=getStories();
+stories.unshift({title,content,date:new Date().toLocaleString("id-ID")});
+localStorage.setItem("lexxyStories",JSON.stringify(stories));
+
+document.getElementById("title").value="";
+document.getElementById("content").value="";
+showStories();
+}
+
+function showStories(){
+let stories=getStories();
+document.getElementById("stories").innerHTML=stories.length?
+stories.map(s=>`
+<div class="card">
+<h3>${escapeHTML(s.title)}</h3>
+<small>${s.date}</small>
+<p class="story">${escapeHTML(s.content)}</p>
+</div>`).join(""):"<p>Belum ada cerita.</p>";
+}
+
+function escapeHTML(text){
+return text.replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
+showStories();
+</script>
 </body>
-</html>
+  </html>
